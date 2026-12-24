@@ -171,6 +171,26 @@ The severity filter changes displayed findings only. It cannot hide a failing ex
 The legacy `lint.py` import delegates to the same implementation.
 The remaining commands and state migration are covered by [issue #4](https://github.com/tinix84/glassgraph/issues/4).
 
+### Check that cited text contains the claimed values
+
+```powershell
+glassgraph --root 'D:\vault' check-citations
+glassgraph check-citations wiki/technologies/Example.md --all
+glassgraph check-citations --sources --json
+```
+
+This read-only command finds quantities, such as `98.5%` or `3.3 kW`, in wiki claims.
+It normalizes units and looks for each value in the raw clipping, then in the curated source page.
+With `--sources`, it checks the curated source pages against their raw clippings instead of checking the entity pages.
+It uses no model and no network.
+
+A match proves that the value occurs in the cited text. It does not prove that the text supports the claim.
+A missing value is a review item, not proof of an error. The value can be in an image, derived, or written in an unrecognized notation.
+Claims without a quantity are not checked.
+
+Exit codes are `0` when every cited value is found, `1` for missing values or unresolved citations, and `2` for configuration or read errors.
+See [ADR-0022](docs/adr/ADR-0022-deterministic-citation-check.md) for the boundary.
+
 ### Run portable Stage 1 extraction
 
 ```powershell
