@@ -65,11 +65,28 @@ _units("Wh/kg", {0: "Wh/kg"})
 _units("V/s", {9: "V/ns kV/μs kV/us", 6: "V/μs V/us"})
 _units("dB", {0: "dB"})
 
+# Spoken units occur in video transcripts.
+for _word, _symbol in {
+        "volt": "V", "kilovolt": "kV", "millivolt": "mV", "amp": "A", "ampere": "A", "milliamp": "mA",
+        "watt": "W", "kilowatt": "kW", "megawatt": "MW", "gigawatt": "GW", "kilowatt-hour": "kWh",
+        "kilowatt hour": "kWh", "megawatt hour": "MWh", "hertz": "Hz", "kilohertz": "kHz", "megahertz": "MHz",
+        "ohm": "Ω", "milliohm": "mΩ", "nanofarad": "nF", "microfarad": "μF", "nanohenry": "nH",
+        "microhenry": "μH", "percent": "%", "millisecond": "ms", "microsecond": "μs", "nanosecond": "ns",
+        "nanometer": "nm", "micrometer": "μm", "micron": "μm", "millimeter": "mm", "centimeter": "cm",
+        "meter": "m", "kilometer": "km", "kilogram": "kg", "gram": "g"}.items():
+    for _name in (_word, _word + "s"):
+        _UNITS[_name] = _UNITS[_name.capitalize()] = _UNITS[_symbol]
+for _name, _symbol in {
+        "khz": "kHz", "mR": "mΩ", "NM": "N·m", "W/cubic inch": "W/in3", "watts per cubic inch": "W/in3",
+        "千赫兹": "kHz", "兆赫兹": "MHz", "纳法": "nF", "微法": "μF", "微亨": "μH", "毫亨": "mH",
+        "毫秒": "ms", "微秒": "μs", "纳秒": "ns", "毫安": "mA", "毫伏": "mV", "degrees Celsius": "°C"}.items():
+    _UNITS[_name] = _UNITS[_symbol]
+
 _NUMBER = r"(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?"
 _UNIT = "|".join(re.escape(name) for name in sorted(_UNITS, key=lambda name: (-len(name), name)))
 _JOIN = r"\s*%?\s*(?:[-–—~～/×x*]|to|至|到)\s*"
 # The lookbehinds reject part numbers: "R4850" always, "TO-247" for bare numbers.
-_START = r"(?<![A-Za-z0-9_.,])"
+_START = r"(?:(?<![A-Za-z0-9_.,])|(?<=[AD]C))"
 _QUANTITY_RE = re.compile(
     rf"{_START}(?P<numbers>{_NUMBER}(?:{_JOIN}{_NUMBER}){{0,3}})"
     rf"\s*\+?\s*(?P<scale>[万k](?=\s*(?:rpm|RPM|r/min|转|公里|瓦|伏)))?\s*-?"
@@ -178,6 +195,7 @@ def _body_start(lines: list[str]) -> int:
 
 def _stem(target: str) -> str:
     name = PurePosixPath(target.strip().replace("\\", "/")).name
+    name = re.sub("[“”]", '"', re.sub("[‘’]", "'", name))
     return unicodedata.normalize("NFC", name[:-3] if name.lower().endswith(".md") else name)
 
 

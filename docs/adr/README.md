@@ -25,3 +25,4 @@ Decisions for glassgraph and the 2brain vault it serves. Specs live as GitHub is
 | [ADR-0019-private-assist-output-replay](ADR-0019-private-assist-output-replay.md) | 2026-11-12 | Validate private advisory output through bounded current-evidence packets |
 | [ADR-0020-v1-release-gate-profiles](ADR-0020-v1-release-gate-profiles.md) | 2026-11-12 | Require core release gates and separate per-operation inference admission |
 | [ADR-0021-v1-delivery-sequencing](ADR-0021-v1-delivery-sequencing.md) | 2026-11-12 | Deliver portable compiler lifecycle before optional product expansion |
+| [ADR-0022-deterministic-citation-check](ADR-0022-deterministic-citation-check.md) | 2026-12-24 | Trace claimed quantities to cited text and report occurrence, not support |

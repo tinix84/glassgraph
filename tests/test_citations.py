@@ -46,6 +46,8 @@ def values(text):
     ("3000W equals 3 kW", [("3000", "W"), ("3000", "W")]),
     ("1200V/400A", [("1200", "V"), ("400", "A")]),
     ("100V/ns", [("100000000000", "V/s")]),
+    ("380 kilowatts at 48 volts, 3AC380V", [("380000", "W"), ("48", "V"), ("380", "V")]),
+    ("235纳法 25 mR 23.7NM", [("0.000000235", "F"), ("0.025", "ohm"), ("23.7", "Nm")]),
     ("R4850S1, 17 cm³, 10³ W, 10 V/K, 40 devices", []),
     ("[doc](https://example.com/650V) ![[650V.png]]", []),
 ])
@@ -75,6 +77,11 @@ def test_entity_links_are_not_citations_and_titles_are_not_claims(vault):
         ("235 kW", "raw"), ("99 kW", "missing")]
     write(vault, "wiki/sources/9kW-psu.md", "---\ntype: source\n---\nText\n")
     assert statuses(vault, "- [[9kW-psu]] describes a supply\n") == []
+
+
+def test_quote_style_does_not_break_a_citation(vault):
+    write(vault, "wiki/sources/A “b”.md", "---\ntype: source\n---\n5 kW\n")
+    assert statuses(vault, '- [[A "b"]] 5 kW\n') == [("5 kW", "source_page_only")]
 
 
 def test_absent_cited_source_is_unresolved(vault):
