@@ -59,7 +59,16 @@ def main(argv: list[str] | None = None) -> int:
     page_mode.add_argument("--dry-run", action="store_true", help="Preview only (also the default)")
     page_mode.add_argument("--apply", action="store_true", help="Write the page after admission checks")
     page_parser.add_argument("--overwrite", action="store_true", help="Let --apply replace an existing page")
+    citation_parser = commands.add_parser("check-citations", help="Trace quantities in claims to the cited text")
+    citation_parser.add_argument("--root", default=argparse.SUPPRESS, help="Vault directory")
+    citation_parser.add_argument("pages", nargs="*", help="Wiki pages relative to the vault root (default: all entity pages)")
+    citation_parser.add_argument("--sources", action="store_true",
+                                 help="Check all curated source pages against their raw clippings")
+    citation_parser.add_argument("--all", dest="show_all", action="store_true", help="Also list traced quantities")
+    citation_parser.add_argument("--json", action="store_true", help="Print every finding as JSON")
     args = parser.parse_args(argv)
+    if args.command == "check-citations" and args.sources and args.pages:
+        citation_parser.error("--sources checks all source pages; omit the page paths")
     if args.command == "hook":
         from glassgraph.wiki.hook import from_stdin
         return from_stdin(args.root)
@@ -103,6 +112,12 @@ def main(argv: list[str] | None = None) -> int:
                 sys.stdout.reconfigure(newline="")
             sys.stdout.write(text)
             return 0
+        if args.command == "check-citations":
+            from glassgraph.core import citations
+            findings = citations.check(config, args.pages, sources=args.sources)
+            print(citations.render_json(findings) if args.json
+                  else citations.render_report(findings, show_all=args.show_all), end="")
+            return citations.exit_code(findings)
         if args.command == "cluster":
             from glassgraph.core.cluster import preview
             print(preview(config, min_sources=args.min_sources, coverage=args.coverage,
